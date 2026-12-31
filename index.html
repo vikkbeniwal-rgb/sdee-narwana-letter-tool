@@ -313,7 +313,7 @@ ${details || 'Draft a standard formal acknowledgement/reply.'}`;
       a.click();
     }
 
-    function downloadWord() {
+    downloadWord() {
       const text = document.getElementById('letterPaper').innerText;
       const escaped = text
         .replace(/&/g, '&amp;')
