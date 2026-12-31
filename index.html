@@ -73,4 +73,277 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Date / दिनांक</label>
           <input id="docDate" type="date"
-            class="w-full text-sm border rounded-lg
+            class="w-full text-sm border rounded-lg px-2.5 py-1.5 outline-none focus:border-indigo-500" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">To / Recipient (प्रति)</label>
+        <textarea id="recipient" rows="2" placeholder="e.g. The Director, Employment Department, Haryana, Panchkula&#10;OR Name & Address of Applicant"
+          class="w-full text-sm border rounded-lg px-2.5 py-1.5 outline-none focus:border-indigo-500"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Subject / विषय</label>
+          <input id="subject" type="text" placeholder="Brief subject line"
+            class="w-full text-sm border rounded-lg px-2.5 py-1.5 outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Ref. Incoming Letter No. & Date</label>
+          <input id="refNo" type="text" placeholder="e.g. Letter No. 1234 dt. 15.12.2026"
+            class="w-full text-sm border rounded-lg px-2.5 py-1.5 outline-none focus:border-indigo-500" />
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label class="text-xs font-semibold text-slate-600">Incoming Application / Key Facts / Instructions</label>
+        </div>
+        <textarea id="promptInput" rows="5"
+          placeholder="Paste the incoming application text or write brief facts (e.g. registration no., validity date, reason for rejection/forwarding, rule citation)..."
+          class="w-full text-sm border rounded-lg px-2.5 py-2 outline-none focus:border-indigo-500"></textarea>
+      </div>
+
+      <!-- Quick Presets -->
+      <div>
+        <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Quick Fill Templates</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="applyPreset('rti')" class="text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border px-2.5 py-1 rounded-full">RTI Reply</button>
+          <button onclick="applyPreset('cmw')" class="text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border px-2.5 py-1 rounded-full">CM Window ATR</button>
+          <button onclick="applyPreset('saksham')" class="text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border px-2.5 py-1 rounded-full">Saksham Query</button>
+          <button onclick="applyPreset('notice')" class="text-xs bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border px-2.5 py-1 rounded-full">Call Applicant</button>
+        </div>
+      </div>
+
+      <button id="generateBtn" onclick="generateReply()"
+        class="w-full bg-indigo-700 hover:bg-indigo-600 text-white font-semibold py-2.5 rounded-lg shadow-sm transition">
+        Generate Official Reply
+      </button>
+      <p id="statusMsg" class="text-xs text-center text-slate-500 hidden"></p>
+    </section>
+
+    <!-- Right A4 Preview & Editor -->
+    <section class="lg:col-span-7 flex flex-col gap-3">
+      <div class="no-print bg-white rounded-xl border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2">
+          <button onclick="setFont('serif')" class="text-xs border px-2.5 py-1 rounded hover:bg-slate-50">Serif</button>
+          <button onclick="setFont('sans')" class="text-xs border px-2.5 py-1 rounded hover:bg-slate-50">Sans</button>
+          <span id="wordCount" class="text-xs text-slate-500 ml-2">0 words</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyLetter()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded font-medium">Copy</button>
+          <button onclick="downloadTxt()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded font-medium">.TXT</button>
+          <button onclick="downloadWord()" class="text-xs bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded font-medium">Download .DOC</button>
+          <button onclick="window.print()" class="text-xs bg-indigo-700 hover:bg-indigo-600 text-white px-3 py-1.5 rounded font-medium">Print / PDF</button>
+        </div>
+      </div>
+
+      <article id="letterPaper" contenteditable="true"
+        class="print-area font-serif-doc bg-white rounded-xl shadow border border-slate-200 p-10 min-h-[780px] text-[14px] leading-relaxed outline-none whitespace-pre-wrap">
+OFFICE OF THE SUB-DIVISIONAL EMPLOYMENT EXCHANGE, NARWANA
+(Department of Employment, Haryana)
+
+Memo No.: SDEE/NRW/2026/______                         Dated: __________
+
+To
+    __________________________
+    __________________________
+
+Subject: ________________________________________________
+
+Ref:     ________________________________________________
+
+Sir / Madam,
+
+    Your generated official reply will appear here. You can edit any line directly before printing or downloading.
+
+                                                Assistant Employment Officer,
+                                                Sub-Divisional Employment Exchange,
+                                                Narwana.
+      </article>
+    </section>
+  </main>
+
+  <script>
+    // Defaults
+    document.getElementById('docDate').valueAsDate = new Date();
+    const savedKey = localStorage.getItem('sdee_gemini_key');
+    if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
+    let currentFont = 'serif';
+
+    function saveKey() {
+      const k = document.getElementById('apiKeyInput').value.trim();
+      localStorage.setItem('sdee_gemini_key', k);
+      showStatus(k ? 'API key saved locally in browser.' : 'API key cleared.', false);
+    }
+
+    function showStatus(msg, isError) {
+      const el = document.getElementById('statusMsg');
+      el.textContent = msg;
+      el.className = `text-xs text-center ${isError ? 'text-red-600 font-medium' : 'text-emerald-700'}`;
+      el.classList.remove('hidden');
+    }
+
+    function setFont(type) {
+      currentFont = type;
+      const paper = document.getElementById('letterPaper');
+      paper.classList.toggle('font-serif-doc', type === 'serif');
+      paper.classList.toggle('font-sans-doc', type === 'sans');
+    }
+
+    function updateWordCount() {
+      const text = document.getElementById('letterPaper').innerText.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      document.getElementById('wordCount').textContent = `${words} words`;
+    }
+    document.getElementById('letterPaper').addEventListener('input', updateWordCount);
+
+    function applyPreset(type) {
+      const docType = document.getElementById('docType');
+      const subject = document.getElementById('subject');
+      const prompt = document.getElementById('promptInput');
+      if (type === 'rti') {
+        docType.value = 'RTI Reply (RTI Act, 2005)';
+        subject.value = 'Supply of information under the Right to Information Act, 2005';
+        prompt.value = 'Applicant sought details regarding registration status and scheme benefits. Point-wise factual reply enclosed as per office record.';
+      } else if (type === 'cmw') {
+        docType.value = 'CM Window Action Taken Report';
+        subject.value = 'Action Taken Report regarding CM Window Grievance No. ________';
+        prompt.value = 'Grievance received on CM Window portal. Matter examined with office records. State facts clearly and conclude that appropriate action has been taken.';
+      } else if (type === 'saksham') {
+        docType.value = 'Saksham Yuva Yojana Reply';
+        subject.value = 'Regarding status of Saksham Yuva Yojana application';
+        prompt.value = 'Applicant requested update on Saksham Yuva Yojana re-registration/allowance. Explain current eligibility status as per Directorate guidelines and record.';
+      } else if (type === 'notice') {
+        docType.value = 'Applicant Notice / Deficiency Memo';
+        subject.value = 'Direction to visit office with original documents';
+        prompt.value = 'Request the applicant to visit the Sub-Divisional Employment Exchange, Narwana on any working day between 9:00 AM and 5:00 PM with original educational certificates, PPP (Parivar Pehchan Patra), and Aadhaar card for verification.';
+      }
+    }
+
+    async function generateReply() {
+      const apiKey = (document.getElementById('apiKeyInput').value || localStorage.getItem('sdee_gemini_key') || '').trim();
+      if (!apiKey) {
+        showStatus('Please paste and save your Gemini API key in the top bar first.', true);
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      btn.textContent = 'Drafting Official Reply...';
+      showStatus('Generating formal draft...', false);
+
+      const language = document.getElementById('language').value;
+      const docType = document.getElementById('docType').value;
+      const memoNo = document.getElementById('memoNo').value.trim() || 'SDEE/NRW/2026/______';
+      const rawDate = document.getElementById('docDate').value;
+      const docDate = rawDate ? rawDate.split('-').reverse().join('-') : '__________';
+      const recipient = document.getElementById('recipient').value.trim() || '[Recipient Name & Designation]';
+      const subject = document.getElementById('subject').value.trim() || '[Subject]';
+      const refNo = document.getElementById('refNo').value.trim() || 'None';
+      const details = document.getElementById('promptInput').value.trim();
+
+      const systemPrompt = `You are drafting official Haryana Government administrative correspondence for the Assistant Employment Officer, Sub-Divisional Employment Exchange, Narwana (Department of Employment, Haryana).
+Write strictly in ${language}.
+Use a formal, crisp, objective government tone. Do NOT use Markdown symbols (no **bold**, no # headings). Use clean plain-text spacing suitable for direct A4 printing.
+Include:
+- Office letterhead at top (English: "OFFICE OF THE SUB-DIVISIONAL EMPLOYMENT EXCHANGE, NARWANA" or Hindi: "कार्यालय उपमंडल रोजगार कार्यालय, नरवाना")
+- Memo No.: ${memoNo} and Dated: ${docDate}
+- To / प्रति block
+- Subject / विषय line
+- Ref / संदर्भ line (if provided)
+- Formal body addressing the exact facts given without inventing fake rule numbers or dates
+- Signature block aligned at bottom right:
+  Assistant Employment Officer,
+  Sub-Divisional Employment Exchange,
+  Narwana. (or Hindi: सहायक रोजगार अधिकारी, उपमंडल रोजगार कार्यालय, नरवाना।)`;
+
+      const userPrompt = `Document Type: ${docType}
+Recipient: ${recipient}
+Subject: ${subject}
+Reference Incoming Letter: ${refNo}
+Key Facts / Incoming Application / Instructions:
+${details || 'Draft a standard formal acknowledgement/reply.'}`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ parts: [{ text: userPrompt }] }]
+          })
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error(data?.error?.message || 'Empty response from API');
+
+        document.getElementById('letterPaper').innerText = text.trim();
+        updateWordCount();
+        showStatus('Draft ready. You can edit directly on the page before printing or downloading.', false);
+      } catch (err) {
+        showStatus('Error: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate Official Reply';
+      }
+    }
+
+    function copyLetter() {
+      navigator.clipboard.writeText(document.getElementById('letterPaper').innerText);
+      showStatus('Copied to clipboard.', false);
+    }
+
+    function downloadTxt() {
+      const text = document.getElementById('letterPaper').innerText;
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `SDEE_Narwana_Reply_${document.getElementById('docDate').value || 'draft'}.txt`;
+      a.click();
+    }
+
+    function downloadWord() {
+      const text = document.getElementById('letterPaper').innerText;
+      const escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      const fontFamily = currentFont === 'serif'
+        ? '"Times New Roman", "Noto Serif Devanagari", Georgia, serif'
+        : '"Segoe UI", "Noto Sans Devanagari", Arial, sans-serif';
+
+      const wordHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>SDEE Narwana Official Reply</title>
+          <style>
+            @page { size: A4; margin: 20mm; }
+            body {
+              font-family: ${fontFamily};
+              font-size: 12pt;
+              line-height: 1.5;
+              white-space: pre-wrap;
+              color: #000000;
+            }
+          </style>
+        </head>
+        <body><pre style="font-family:${fontFamily}; font-size:12pt; line-height:1.5; white-space:pre-wrap; margin:0;">${escaped}</pre></body>
+        </html>`;
+
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `SDEE_Narwana_Reply_${document.getElementById('docDate').value || 'draft'}.doc`;
+      a.click();
+      showStatus('Downloaded as MS Word (.doc).', false);
+    }
+
+    updateWordCount();
+  </script>
+</body>
+</html>
