@@ -131,11 +131,10 @@
           <button onclick="setFont('sans')" class="text-xs border px-2.5 py-1 rounded hover:bg-slate-50">Sans</button>
           <span id="wordCount" class="text-xs text-slate-500 ml-2">0 words</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-2">
           <button onclick="copyLetter()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded font-medium">Copy</button>
-          <button onclick="downloadTxt()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded font-medium">.TXT</button>
-          <button onclick="downloadWord()" class="text-xs bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded font-medium">Download .DOC</button>
-          <button onclick="window.print()" class="text-xs bg-indigo-700 hover:bg-indigo-600 text-white px-3 py-1.5 rounded font-medium">Print / PDF</button>
+          <button onclick="downloadTxt()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded font-medium">Download .TXT</button>
+          <button onclick="window.print()" class="text-xs bg-indigo-700 hover:bg-indigo-600 text-white px-3 py-1.5 rounded font-medium">Print / Save PDF</button>
         </div>
       </div>
 
@@ -156,7 +155,7 @@ Ref:     ________________________________________________
 
 Sir / Madam,
 
-    Your generated official reply will appear here. You can edit any line directly before printing or downloading.
+    Your generated official reply will appear here. You can edit any line directly before printing or copying.
 
                                                 Assistant Employment Officer,
                                                 Sub-Divisional Employment Exchange,
@@ -170,7 +169,6 @@ Sir / Madam,
     document.getElementById('docDate').valueAsDate = new Date();
     const savedKey = localStorage.getItem('sdee_gemini_key');
     if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
-    let currentFont = 'serif';
 
     function saveKey() {
       const k = document.getElementById('apiKeyInput').value.trim();
@@ -186,7 +184,6 @@ Sir / Madam,
     }
 
     function setFont(type) {
-      currentFont = type;
       const paper = document.getElementById('letterPaper');
       paper.classList.toggle('font-serif-doc', type === 'serif');
       paper.classList.toggle('font-sans-doc', type === 'sans');
@@ -281,7 +278,7 @@ ${details || 'Draft a standard formal acknowledgement/reply.'}`;
 
         document.getElementById('letterPaper').innerText = text.trim();
         updateWordCount();
-        showStatus('Draft ready. You can edit directly on the page before printing or downloading.', false);
+        showStatus('Draft ready. You can edit directly on the page before printing.', false);
       } catch (err) {
         showStatus('Error: ' + err.message, true);
       } finally {
@@ -302,45 +299,6 @@ ${details || 'Draft a standard formal acknowledgement/reply.'}`;
       a.href = URL.createObjectURL(blob);
       a.download = `SDEE_Narwana_Reply_${document.getElementById('docDate').value || 'draft'}.txt`;
       a.click();
-    }
-
-    function downloadWord() {
-      const text = document.getElementById('letterPaper').innerText;
-      const escaped = text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-      const fontFamily = currentFont === 'serif'
-        ? '"Times New Roman", "Noto Serif Devanagari", Georgia, serif'
-        : '"Segoe UI", "Noto Sans Devanagari", Arial, sans-serif';
-
-      const wordHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:w="urn:schemas-microsoft-com:office:word"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="utf-8" />
-          <title>SDEE Narwana Official Reply</title>
-          <style>
-            @page { size: A4; margin: 20mm; }
-            body {
-              font-family: ${fontFamily};
-              font-size: 12pt;
-              line-height: 1.5;
-              white-space: pre-wrap;
-              color: #000000;
-            }
-          </style>
-        </head>
-        <body><pre style="font-family:${fontFamily}; font-size:12pt; line-height:1.5; white-space:pre-wrap; margin:0;">${escaped}</pre></body>
-        </html>`;
-
-      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `SDEE_Narwana_Reply_${document.getElementById('docDate').value || 'draft'}.doc`;
-      a.click();
-      showStatus('Downloaded as MS Word (.doc).', false);
     }
 
     updateWordCount();
